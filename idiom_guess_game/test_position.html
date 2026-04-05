@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试 - 玩家积分方框位置调整</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center mb-6">测试 - 玩家积分方框位置调整</h1>
+        
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">更改内容</h2>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>调整了玩家积分方框的位置：
+                        <ul class="list-circle list-inside ml-4 mt-1">
+                            <li>玩家1方框：添加了 <code class="bg-gray-200 px-2 py-1 rounded">transform -translate-x-2 md:-translate-x-4</code>，使其向左移动</li>
+                            <li>玩家2方框：添加了 <code class="bg-gray-200 px-2 py-1 rounded">transform translate-x-2 md:translate-x-4</code>，使其向右移动</li>
+                            <li>移动距离相等，在小屏幕上移动2个单位，大屏幕上移动4个单位</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试方法</h2>
+                <p class="mb-2">请在不同设备上测试以下内容：</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面，确认玩家1积分方框是否向左移动</li>
+                    <li>确认玩家2积分方框是否向右移动</li>
+                    <li>确认两个方框的移动距离相等</li>
+                    <li>在不同屏幕尺寸下测试响应式效果，确保移动距离在小屏幕和大屏幕上都合适</li>
+                    <li>确认整个积分面板的视觉效果是否平衡协调</li>
+                </ol>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <a href="index.html" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    返回游戏页面
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

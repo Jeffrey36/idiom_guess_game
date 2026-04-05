@@ -1,0 +1,744 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成语谜城·字里行间</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#60a5fa',
+                        accent: '#f43f5e',
+                        neutral: '#f1f5f9',
+                        'player1': '#3b82f6',
+                        'player2': '#f43f5e',
+                    },
+                    fontFamily: {
+                        kai: ['楷体', 'KaiTi', 'STKaiti', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-out': 'fadeOut 0.5s forwards',
+                        'bounce-scale': 'bounceScale 0.5s ease-in-out',
+                        'shake': 'shake 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeOut: {
+                            '0%': { opacity: '1', transform: 'scale(1)' },
+                            '50%': { opacity: '0.5', transform: 'scale(1.1)' },
+                            '100%': { opacity: '0', transform: 'scale(0)' },
+                        },
+                        bounceScale: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.1)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-5px)' },
+                            '50%': { transform: 'translateX(5px)' },
+                            '75%': { transform: 'translateX(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .character-box {
+                @apply w-32 h-32 sm:w-24 sm:h-24 md:w-40 md:h-40 border-2 border-gray-800 rounded-lg flex items-center justify-center text-7xl md:text-9xl lg:text-[10rem] font-kai bg-white relative overflow-hidden select-none;
+            }
+            @media (max-width: 640px) {
+                .character-box {
+                    @apply w-28 h-28 text-8xl;
+                }
+            }
+            .tile {
+                @apply absolute w-1/4 h-1/4 bg-gradient-to-br from-blue-400 to-blue-600 cursor-pointer transition-all duration-300 border border-blue-700;
+            }
+            .tile.hidden {
+                @apply opacity-0 pointer-events-none;
+            }
+            .btn-primary {
+                @apply bg-primary hover:bg-secondary text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-50;
+            }
+            .input-field {
+                @apply border-2 border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300;
+            }
+            .score-board {
+                @apply text-2xl md:text-3xl font-bold p-4 rounded-lg transition-all duration-300 shadow-lg bg-white text-gray-800 border-2 border-gray-200;
+            }
+            .score-board.active {
+                @apply ring-4 ring-blue-500 transform scale-110;
+            }
+            .score-board.player1 {
+                @apply text-blue-600;
+            }
+            .score-board.player2 {
+                @apply text-red-600;
+            }
+            .score-board.target {
+                @apply bg-gradient-to-br from-gray-700 to-gray-900 text-white;
+            }
+            .feedback-correct {
+                @apply text-green-500 animate-bounce-scale;
+            }
+            .feedback-incorrect {
+                @apply text-red-500 animate-shake;
+            }
+            .feedback-info {
+                @apply text-blue-500;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- 游戏标题 -->
+        <header class="text-center mb-4">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 font-kai">成语谜城·字里行间</h1>
+            <p class="text-lg text-gray-600 mt-2">点击卡片揭示汉字，抢答成语获得积分！</p>
+        </header>
+
+        <!-- 分数面板 -->
+        <div class="flex justify-center items-center mb-8 gap-4 max-w-3xl mx-auto">
+            <div id="player1Score" class="score-board player1 active w-28 md:w-36 text-center transform -translate-x-2 md:-translate-x-4">
+                <div class="text-lg font-normal">玩家1</div>
+                <div class="text-4xl md:text-5xl font-bold"><span id="score1">0</span></div>
+            </div>
+            <div class="text-2xl md:text-3xl font-bold text-gray-600 p-2 bg-white rounded-lg shadow-md">VS</div>
+            <div id="player2Score" class="score-board player2 w-28 md:w-36 text-center transform translate-x-2 md:translate-x-4">
+                <div class="text-lg font-normal">玩家2</div>
+                <div class="text-4xl md:text-5xl font-bold"><span id="score2">0</span></div>
+            </div>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6 mb-8 max-w-3xl mx-auto" id="gameArea">
+            <div id="charBox1" class="character-box">
+                <span id="char1" class="opacity-0 transition-opacity duration-300">一</span>
+                <div class="tiles-container"></div>
+            </div>
+            <div id="charBox2" class="character-box">
+                <span id="char2" class="opacity-0 transition-opacity duration-300">心</span>
+                <div class="tiles-container"></div>
+            </div>
+            <div id="charBox3" class="character-box">
+                <span id="char3" class="opacity-0 transition-opacity duration-300">一</span>
+                <div class="tiles-container"></div>
+            </div>
+            <div id="charBox4" class="character-box">
+                <span id="char4" class="opacity-0 transition-opacity duration-300">意</span>
+                <div class="tiles-container"></div>
+            </div>
+        </div>
+
+        <!-- 控制区域 -->
+        <div class="flex flex-col items-center gap-4">
+            <div class="flex flex-col items-center gap-4 w-full max-w-md">
+                <div class="flex items-center gap-4 w-full">
+                    <button id="player1GuessBtn" class="btn-secondary flex-1 py-3 text-lg border-2 border-transparent">
+                        <i class="fa fa-user-circle mr-2"></i>玩家1 答题
+                    </button>
+                    <button id="player2GuessBtn" class="btn-secondary flex-1 py-3 text-lg border-2 border-transparent">
+                        <i class="fa fa-user-circle mr-2"></i>玩家2 答题
+                    </button>
+                </div>
+                <div class="flex items-center gap-4 w-full">
+                    <input type="text" id="guessInput" class="input-field flex-grow text-xl text-center" placeholder="输入你猜的成语" maxlength="4">
+                    <button id="guessBtn" class="btn-primary">提交答案</button>
+                </div>
+                <!-- 答题结果和控制卡片 -->
+                <div id="resultCard" class="w-full bg-white rounded-xl shadow-lg p-6 mt-4 hidden">
+                    <!-- 提示信息区域 -->
+                    <div id="feedbackArea" class="w-full text-center text-xl font-bold mb-4"></div>
+                    <!-- 倒计时显示 -->
+                    <div class="text-center mb-4">
+                        <span id="countdownDisplay" class="text-4xl font-bold text-primary">3</span>
+                        <span id="countdownText" class="text-xl font-bold text-gray-700">秒后自动进入下一题</span>
+                    </div>
+                    <!-- 控制按钮 -->
+                    <div id="postGuessControls" class="flex items-center gap-4 w-full">
+                        <button id="viewModeBtn" class="btn-secondary flex-1 py-3">停留查看</button>
+                        <button id="nextBtn" class="btn-primary flex-1 py-3">进入下一题</button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4 flex-wrap justify-center">
+                <button id="refreshIdiomBtn" class="btn-secondary">
+                    <i class="fa fa-refresh mr-1"></i> 刷新本次成语
+                </button>
+                <button id="resetGameBtn" class="btn-primary">
+                    <i class="fa fa-gamepad mr-1"></i> 重新开始游戏
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 成语列表
+        const idioms = [
+            "一心一意", "一见钟情", "一帆风顺", "一鸣惊人", "一诺千金",
+            "二人同心", "二话不说", "二龙戏珠", "二八佳人", "两小无猜",
+            "三长两短", "三顾茅庐", "三令五申", "三生有幸", "三思而行",
+            "四面八方", "四通八达", "四分五裂", "四平八稳", "四海为家",
+            "五光十色", "五湖四海", "五花八门", "五颜六色", "五体投地",
+            "六神无主", "六亲不认", "六六大顺", "六月飞霜", "六根清净",
+            "七上八下", "七嘴八舌", "七手八脚", "七零八落", "七拼八凑",
+            "八面玲珑", "八面威风", "八仙过海", "八拜之交", "八方支援",
+            "九牛一毛", "九死一生", "九霄云外", "九五之尊", "九回肠断",
+            "十全十美", "十万火急", "十拿九稳", "十年树木", "十恶不赦",
+            "百发百中", "百折不挠", "百无聊赖", "百花齐放", "百炼成钢",
+            "千方百计", "千军万马", "千山万水", "千变万化", "千言万语",
+            "万无一失", "万马奔腾", "万水千山", "万事如意", "万象更新",
+            "天长地久", "天经地义", "天伦之乐", "天诛地灭", "天马行空",
+            "日新月异", "日积月累", "日月如梭", "日理万机", "日上三竿",
+            "风花雪月", "风和日丽", "风调雨顺", "风雨同舟", "风吹草动",
+            "春夏秋冬", "春华秋实", "春风化雨", "春意盎然", "春光明媚",
+            "喜怒哀乐", "喜笑颜开", "喜出望外", "喜新厌旧", "喜气洋洋",
+            "酸甜苦辣", "甜言蜜语", "甜酸苦辣", "甜言软语", "甜嘴蜜舌",
+            "梅兰竹菊", "琴棋书画", "笔墨纸砚", "柴米油盐", "酸甜苦辣",
+            "喜怒哀乐", "春夏秋冬", "东西南北", "喜怒哀乐", "梅兰竹菊",
+            "魑魅魍魉", "牛鬼蛇神", "鸡毛蒜皮", "蛛丝马迹", "风花雪月",
+            "亭台楼阁", "锅碗瓢盆", "油盐酱醋", "琴瑟琵琶", "花鸟鱼虫",
+            "衣食住行", "吃喝玩乐", "琴棋书画", "酸甜苦辣", "喜怒哀乐",
+            "春夏秋冬", "梅兰竹菊", "东南西北", "上下左右", "男女老少",
+            "金木水火", "甲乙丙丁", "子丑寅卯", "赵钱孙李", "周吴郑王"
+        ];
+
+        // 游戏状态
+        let currentIdiom = "";
+        let currentPlayer = 1; // 1或2，当前点击卡片的玩家
+        let guessingPlayer = null; // 1或2，当前选择答题的玩家，null表示未选择
+        let scores = [0, 0]; // 索引0为玩家1，索引1为玩家2
+        let gameActive = true;
+        let revealedTiles = 0;
+        let totalTiles = 4 * 16; // 4个方块，每个16个小格子
+        let isViewMode = false; // 是否处于查看模式
+
+        // DOM元素
+        const charBoxes = [
+            document.getElementById('charBox1'),
+            document.getElementById('charBox2'),
+            document.getElementById('charBox3'),
+            document.getElementById('charBox4')
+        ];
+        const charElements = [
+            document.getElementById('char1'),
+            document.getElementById('char2'),
+            document.getElementById('char3'),
+            document.getElementById('char4')
+        ];
+        const scoreElements = [
+            document.getElementById('score1'),
+            document.getElementById('score2')
+        ];
+        const scoreBoards = [
+            document.getElementById('player1Score'),
+            document.getElementById('player2Score')
+        ];
+        const guessInput = document.getElementById('guessInput');
+        const guessBtn = document.getElementById('guessBtn');
+        const passBtn = document.getElementById('passBtn');
+        const player1GuessBtn = document.getElementById('player1GuessBtn');
+        const player2GuessBtn = document.getElementById('player2GuessBtn');
+        
+        // 新增的反馈和控制元素
+        const feedbackArea = document.getElementById('feedbackArea');
+        const resultCard = document.getElementById('resultCard');
+        const postGuessControls = document.getElementById('postGuessControls');
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const countdownText = document.getElementById('countdownText');
+        const viewModeBtn = document.getElementById('viewModeBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        // 倒计时变量
+        let countdownTimer;
+        let countdownSeconds = 3;
+
+        // 初始化游戏
+        function initGame() {
+            // 随机选择一个成语
+            currentIdiom = idioms[Math.floor(Math.random() * idioms.length)];
+            console.log("当前成语:", currentIdiom);
+
+            // 显示成语的每个字
+            for (let i = 0; i < 4; i++) {
+                charElements[i].textContent = currentIdiom[i];
+                charElements[i].style.opacity = '1'; // 汉字始终显示
+                
+                // 清除并重新创建方块覆盖层
+                const tilesContainer = charBoxes[i].querySelector('.tiles-container');
+                tilesContainer.innerHTML = '';
+                
+                // 创建4x4的方块
+                for (let row = 0; row < 4; row++) {
+                    for (let col = 0; col < 4; col++) {
+                        const tile = document.createElement('div');
+                        tile.classList.add('tile');
+                        tile.style.top = `${row * 25}%`;
+                        tile.style.left = `${col * 25}%`;
+                        tile.dataset.row = row;
+                        tile.dataset.col = col;
+                        tile.dataset.charIndex = i;
+                        
+                        tile.addEventListener('click', handleTileClick);
+                        tilesContainer.appendChild(tile);
+                    }
+                }
+            }
+
+            // 重置游戏状态
+            revealedTiles = 0;
+            gameActive = true;
+            isViewMode = false;
+            guessingPlayer = null; // 默认不选择答题玩家
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            
+            // 重置玩家选择按钮状态
+            player1GuessBtn.classList.remove('btn-primary', 'border-yellow-400');
+            player1GuessBtn.classList.add('btn-secondary', 'border-transparent');
+            player2GuessBtn.classList.remove('btn-primary', 'border-yellow-400');
+            player2GuessBtn.classList.add('btn-secondary', 'border-transparent');
+            
+            // 更新分数显示
+            updateScores();
+            
+            // 设置当前玩家
+            setCurrentPlayer(currentPlayer);
+        }
+
+        // 处理方块点击
+        function handleTileClick(e) {
+            if (!gameActive) return;
+            
+            const tile = e.target;
+            if (tile.classList.contains('hidden')) return;
+            
+            // 隐藏点击的方块
+            tile.classList.add('hidden', 'animate-fade-out');
+            revealedTiles++;
+            
+            // 如果所有方块都被点击
+            if (revealedTiles >= totalTiles) {
+                // 延迟显示消息，让玩家有时间看清楚成语
+                setTimeout(() => {
+                    if (isViewMode) {
+                        showMessage("查看模式结束", "成语已完全展示，即将进入下一题", "知道了");
+                    } else {
+                        showMessage("提示", "成语已被完全展示，本题无人得分，即将进入下一题", "知道了");
+                    }
+                }, 1000);
+            }
+            
+            // 如果不是查看模式，切换玩家
+            if (!isViewMode) {
+                currentPlayer = currentPlayer === 1 ? 2 : 1;
+                setCurrentPlayer(currentPlayer);
+            }
+        }
+
+        // 设置当前玩家
+        function setCurrentPlayer(player) {
+            scoreBoards[0].classList.remove('active');
+            scoreBoards[1].classList.remove('active');
+            scoreBoards[player - 1].classList.add('active');
+            
+            // 自动聚焦到输入框
+            guessInput.focus();
+        }
+
+        // 处理猜词
+        function handleGuess() {
+            if (!gameActive) return;
+            
+            // 检查是否选择了答题玩家
+            if (guessingPlayer === null) {
+                showFeedback("请先选择答题玩家", "info", false);
+                player1GuessBtn.classList.add('animate-shake');
+                player2GuessBtn.classList.add('animate-shake');
+                setTimeout(() => {
+                    player1GuessBtn.classList.remove('animate-shake');
+                    player2GuessBtn.classList.remove('animate-shake');
+                }, 500);
+                return;
+            }
+            
+            const guess = guessInput.value.trim();
+            
+            if (guess.length !== 4) {
+                showFeedback("请输入4个汉字的成语", "info", false);
+                guessInput.classList.add('animate-shake');
+                setTimeout(() => {
+                    guessInput.classList.remove('animate-shake');
+                }, 500);
+                return;
+            }
+            
+            if (guess === currentIdiom) {
+                // 猜对了，选择的玩家加分
+                scores[guessingPlayer - 1]++;
+                updateScores();
+                
+                // 禁用输入和按钮
+                gameActive = false;
+                guessInput.disabled = true;
+                guessBtn.disabled = true;
+                
+                // 显示成功反馈
+                showFeedback(`恭喜！玩家${guessingPlayer}猜对了成语：${currentIdiom}`, "correct");
+                
+                // 检查是否获胜
+                if (scores[guessingPlayer - 1] >= 10) {
+                    // 显示胜利反馈并重新开始游戏
+                    setTimeout(() => {
+                        showFeedback(`游戏结束！玩家${guessingPlayer}率先获得10分，赢得游戏！`, "info");
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                    }, 1000);
+                } else {
+                    // 显示倒计时和控制按钮
+                    showPostGuessControls();
+                }
+            } else {
+                // 猜错了，对方加分
+                const opponent = guessingPlayer === 1 ? 2 : 1;
+                scores[opponent - 1]++;
+                updateScores();
+                
+                // 显示失败反馈
+                showFeedback(`很遗憾回答错误，正确答案是：${currentIdiom}`, "incorrect");
+                
+                // 禁用输入和按钮
+                gameActive = false;
+                guessInput.disabled = true;
+                guessBtn.disabled = true;
+                
+                // 检查对方是否获胜
+                if (scores[opponent - 1] >= 10) {
+                    // 显示胜利反馈并重新开始游戏
+                    setTimeout(() => {
+                        showFeedback(`游戏结束！玩家${opponent}率先获得10分，赢得游戏！`, "info");
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                    }, 1000);
+                } else {
+                    // 显示倒计时和控制按钮
+                    showPostGuessControls();
+                }
+            }
+        }
+
+        // 更新分数显示
+        function updateScores() {
+            scoreElements[0].textContent = scores[0];
+            scoreElements[1].textContent = scores[1];
+        }
+
+        // 显示反馈信息
+        function showFeedback(message, type, showControls = true) {
+            feedbackArea.textContent = message;
+            feedbackArea.className = 'w-full text-center text-xl font-bold mb-4';
+            
+            if (type === 'correct') {
+                feedbackArea.classList.add('feedback-correct');
+            } else if (type === 'incorrect') {
+                feedbackArea.classList.add('feedback-incorrect');
+            } else if (type === 'info') {
+                feedbackArea.classList.add('feedback-info');
+            }
+            
+            // 显示结果卡片
+            resultCard.classList.remove('hidden');
+            
+            // 根据需要显示或隐藏倒计时和控制按钮
+            if (showControls) {
+                showCountdown();
+                postGuessControls.classList.remove('hidden');
+            } else {
+                hideCountdown();
+                postGuessControls.classList.add('hidden');
+            }
+        }
+
+        // 隐藏反馈信息
+        function hideFeedback() {
+            // 隐藏结果卡片
+            resultCard.classList.add('hidden');
+        }
+
+        // 显示答题后的控制按钮和倒计时
+        function showPostGuessControls() {
+            // 重置倒计时
+            countdownSeconds = 3;
+            countdownDisplay.textContent = countdownSeconds;
+            
+            // 显示结果卡片和控制区域
+            resultCard.classList.remove('hidden');
+            postGuessControls.classList.remove('hidden');
+            
+            // 显示倒计时显示
+            showCountdown();
+            
+            // 开始倒计时
+            countdownTimer = setInterval(() => {
+                countdownSeconds--;
+                countdownDisplay.textContent = countdownSeconds;
+                
+                if (countdownSeconds <= 0) {
+                    clearInterval(countdownTimer);
+                    hidePostGuessControls();
+                    initGame();
+                }
+            }, 1000);
+        }
+        
+        // 隐藏答题后的控制按钮和倒计时
+        function hidePostGuessControls() {
+            postGuessControls.classList.add('hidden');
+            resultCard.classList.add('hidden');
+            clearInterval(countdownTimer);
+        }
+        
+        // 隐藏倒计时显示
+        function hideCountdown() {
+            const countdownContainer = countdownDisplay.parentElement;
+            countdownContainer.classList.add('hidden');
+        }
+        
+        // 显示倒计时显示
+        function showCountdown() {
+            const countdownContainer = countdownDisplay.parentElement;
+            countdownContainer.classList.remove('hidden');
+        }
+        
+        // 进入查看模式
+        function enterViewMode() {
+            isViewMode = true;
+            gameActive = true; // 允许继续点击卡片
+            
+            // 显示提示信息
+            showFeedback("查看模式：可以继续点击卡片查看完整成语", "info");
+            
+            // 隐藏查看模式按钮，只显示进入下一题按钮
+            viewModeBtn.classList.add('hidden');
+            
+            // 清除倒计时并隐藏倒计时显示
+            clearInterval(countdownTimer);
+            hideCountdown();
+        }
+        
+        // 退出查看模式
+        function exitViewMode() {
+            isViewMode = false;
+            
+            // 隐藏反馈信息
+            hideFeedback();
+            
+            // 显示查看模式按钮
+            viewModeBtn.classList.remove('hidden');
+            
+            // 显示倒计时并重新开始倒计时
+            showCountdown();
+            showPostGuessControls();
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            scores = [0, 0];
+            updateScores();
+            initGame();
+        }
+        
+        // 刷新本次成语（不重置分数）
+        function refreshIdiom() {
+            // 清除所有定时器
+            clearInterval(countdownTimer);
+            
+            // 隐藏反馈信息和控制按钮
+            hideFeedback();
+            hidePostGuessControls();
+            
+            // 初始化新游戏，但保留分数
+            const currentScores = [...scores];
+            initGame();
+            scores = currentScores;
+            updateScores();
+        }
+
+        // 提供提示
+        function giveHint() {
+            if (!gameActive) return;
+            
+            // 随机翻开一些方块
+            const allTiles = document.querySelectorAll('.tile:not(.hidden)');
+            if (allTiles.length > 0) {
+                const tilesToReveal = Math.min(4, allTiles.length);
+                for (let i = 0; i < tilesToReveal; i++) {
+                    const randomTile = allTiles[Math.floor(Math.random() * allTiles.length)];
+                    randomTile.classList.add('hidden', 'animate-fade-out');
+                    revealedTiles++;
+                }
+                
+                // 如果所有方块都被点击，提示玩家猜词
+                if (revealedTiles >= totalTiles) {
+                    // 延迟显示消息，让玩家有时间看清楚成语
+                    setTimeout(() => {
+                        showMessage("提示", "成语已被完全展示，本题无人得分，即将进入下一题", "知道了");
+                    }, 1000);
+                }
+            }
+            
+            // 切换玩家
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            setCurrentPlayer(currentPlayer);
+        }
+
+        // 事件监听
+        guessBtn.addEventListener('click', handleGuess);
+        
+        // 刷新本次成语按钮事件监听
+        document.getElementById('refreshIdiomBtn').addEventListener('click', refreshIdiom);
+        
+        // 重新开始游戏按钮事件监听
+        document.getElementById('resetGameBtn').addEventListener('click', resetGame);
+        
+        // 玩家选择按钮事件监听
+        player1GuessBtn.addEventListener('click', () => {
+            guessingPlayer = 1;
+            // 玩家1按钮样式
+            player1GuessBtn.classList.remove('btn-secondary', 'border-transparent');
+            player1GuessBtn.classList.add('btn-primary', 'border-yellow-400');
+            // 玩家2按钮样式
+            player2GuessBtn.classList.remove('btn-primary', 'border-yellow-400');
+            player2GuessBtn.classList.add('btn-secondary', 'border-transparent');
+            guessInput.focus();
+            // 隐藏提示信息
+            hideFeedback();
+        });
+        
+        player2GuessBtn.addEventListener('click', () => {
+            guessingPlayer = 2;
+            // 玩家2按钮样式
+            player2GuessBtn.classList.remove('btn-secondary', 'border-transparent');
+            player2GuessBtn.classList.add('btn-primary', 'border-yellow-400');
+            // 玩家1按钮样式
+            player1GuessBtn.classList.remove('btn-primary', 'border-yellow-400');
+            player1GuessBtn.classList.add('btn-secondary', 'border-transparent');
+            guessInput.focus();
+            // 隐藏提示信息
+            hideFeedback();
+        });
+
+        guessInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleGuess();
+            }
+        });
+        
+        // 监听输入框变化，当输入4个字符时隐藏提示
+        guessInput.addEventListener('input', () => {
+            if (guessInput.value.length === 4) {
+                hideFeedback();
+            }
+        });
+        
+        // 查看模式按钮事件监听
+        viewModeBtn.addEventListener('click', function() {
+            if (isViewMode) {
+                exitViewMode();
+            } else {
+                enterViewMode();
+            }
+        });
+        
+        // 显示消息提示框
+        function showMessage(title, message, buttonText) {
+            // 创建消息框容器
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50';
+            
+            // 创建消息框
+            const messageBox = document.createElement('div');
+            messageBox.className = 'bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4';
+            
+            // 创建标题
+            const titleElement = document.createElement('h3');
+            titleElement.className = 'text-2xl font-bold text-gray-800 mb-4 text-center';
+            titleElement.textContent = title;
+            
+            // 创建消息内容
+            const messageElement = document.createElement('p');
+            messageElement.className = 'text-lg text-gray-700 mb-6 text-center';
+            messageElement.textContent = message;
+            
+            // 创建按钮
+            const buttonElement = document.createElement('button');
+            buttonElement.className = 'btn-primary w-full py-3 text-lg';
+            buttonElement.textContent = buttonText;
+            
+            // 组装消息框
+            messageBox.appendChild(titleElement);
+            messageBox.appendChild(messageElement);
+            messageBox.appendChild(buttonElement);
+            messageContainer.appendChild(messageBox);
+            
+            // 添加到页面
+            document.body.appendChild(messageContainer);
+            
+            // 添加按钮点击事件
+            buttonElement.addEventListener('click', function() {
+                // 移除消息框
+                document.body.removeChild(messageContainer);
+                
+                // 直接进入下一题，不改变分数
+                initGame();
+            });
+        }
+        
+        // 下一题按钮事件监听
+        nextBtn.addEventListener('click', function() {
+            hidePostGuessControls();
+            hideFeedback();
+            initGame();
+        });
+
+        // 初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+
+        <!-- 游戏规则卡片 - 移到页面底部 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mt-12 mb-8 max-w-3xl mx-auto">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fa fa-book text-primary mr-2"></i> 游戏规则
+            </h2>
+            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                <li>玩家双方依次点击翻开卡片，露出下方的汉字部分</li>
+                <li>两名玩家可随时输入猜测的成语进行抢答，如果所有卡片都被点开但仍没有人答题，则两名玩家都不得分</li>
+                <li>答对则己方加1分，而答错则对方加1分，率先获得10分的玩家获胜!</li>
+                <li>可以随时刷新当前成语（不影响积分）或重新开始游戏（玩家积分将清零）</li>
+                <li>每道题目作答结束后可以选择停留在当前题目继续点击卡片揭示真相~</li>
+            </ul>
+            <div class="mt-4">
+                <div class="w-full bg-gradient-to-r from-blue-500 to-blue-700 text-white px-6 py-3 rounded-lg text-lg font-bold flex items-center justify-center">
+                    <i class="fa fa-bullseye mr-2"></i> 你的目标：率先获得10分！
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body></html>

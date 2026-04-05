@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试 - 目标方框样式</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center mb-6">测试 - 目标方框样式更改</h1>
+        
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">更改内容</h2>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>将目标方框从 <code class="bg-gray-200 px-2 py-1 rounded">inline-block</code> 改为 <code class="bg-gray-200 px-2 py-1 rounded">w-full</code>，使其左右撑满容器</li>
+                    <li>将背景色从灰色渐变 <code class="bg-gray-200 px-2 py-1 rounded">from-gray-700 to-gray-900</code> 改为蓝色渐变 <code class="bg-gray-200 px-2 py-1 rounded">from-blue-500 to-blue-700</code></li>
+                    <li>添加 <code class="bg-gray-200 px-2 py-1 rounded">flex items-center justify-center</code> 确保内容居中对齐</li>
+                    <li>移除了外层的 <code class="bg-gray-200 px-2 py-1 rounded">text-center</code> 类，因为已通过 flex 实现居中</li>
+                </ul>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试方法</h2>
+                <p class="mb-2">请在不同设备上测试以下内容：</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面，查看规则卡片底部的目标方框</li>
+                    <li>确认目标方框是否左右撑满整个规则卡片</li>
+                    <li>确认背景色是否为蓝色渐变</li>
+                    <li>确认文字和图标是否居中显示</li>
+                    <li>在不同屏幕尺寸下测试响应式效果</li>
+                </ol>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <a href="index.html" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    返回游戏页面
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

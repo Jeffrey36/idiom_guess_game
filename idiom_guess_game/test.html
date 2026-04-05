@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试提示信息不自动消失</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center mb-6">测试提示信息不自动消失功能</h1>
+        
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试用例 1: 未选择答题玩家时提交</h2>
+                <p class="mb-2">操作步骤:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面</li>
+                    <li>不点击任何玩家按钮</li>
+                    <li>直接点击"提交答案"按钮</li>
+                </ol>
+                <p class="mt-2 font-medium">预期结果: 显示"请先选择答题玩家"提示，且不会自动消失</p>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试用例 2: 输入不足4个汉字时提交</h2>
+                <p class="mb-2">操作步骤:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面</li>
+                    <li>选择一个答题玩家</li>
+                    <li>在输入框中输入1-3个汉字</li>
+                    <li>点击"提交答案"按钮</li>
+                </ol>
+                <p class="mt-2 font-medium">预期结果: 显示"请输入4个汉字的成语"提示，且不会自动消失</p>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试用例 3: 选择答题玩家后隐藏提示</h2>
+                <p class="mb-2">操作步骤:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面</li>
+                    <li>直接点击"提交答案"按钮，触发"请先选择答题玩家"提示</li>
+                    <li>点击任意一个玩家按钮</li>
+                </ol>
+                <p class="mt-2 font-medium">预期结果: 提示信息应该消失</p>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试用例 4: 输入4个汉字后隐藏提示</h2>
+                <p class="mb-2">操作步骤:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>打开游戏页面</li>
+                    <li>选择一个答题玩家</li>
+                    <li>输入1-3个汉字，点击"提交答案"按钮，触发提示</li>
+                    <li>继续输入汉字直到达到4个</li>
+                </ol>
+                <p class="mt-2 font-medium">预期结果: 当输入第4个汉字时，提示信息应该消失</p>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <a href="index.html" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    返回游戏页面
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

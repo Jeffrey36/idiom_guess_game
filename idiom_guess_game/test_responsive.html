@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>响应式测试 - 汉字大小</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center mb-6">响应式测试 - 汉字大小调整</h1>
+        
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">更改内容</h2>
+                <p>已将小屏幕上（宽度 ≤ 640px）的汉字字号从 <code class="bg-gray-200 px-2 py-1 rounded">text-7xl</code> 调整为 <code class="bg-gray-200 px-2 py-1 rounded">text-8xl</code>，增大了约14%的显示空间。</p>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">各屏幕尺寸的汉字大小</h2>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><strong>小屏幕 (≤ 640px):</strong> text-8xl (原text-7xl)</li>
+                    <li><strong>中屏幕 (641px - 768px):</strong> text-7xl</li>
+                    <li><strong>大屏幕 (769px - 1024px):</strong> text-9xl</li>
+                    <li><strong>超大屏幕 (> 1024px):</strong> text-[10rem]</li>
+                </ul>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold mb-2">测试方法</h2>
+                <p class="mb-2">请在不同设备上或使用浏览器的开发者工具测试以下内容：</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>在手机或小屏幕设备上打开游戏</li>
+                    <li>观察汉字在卡片中的显示比例</li>
+                    <li>确保汉字不会超出卡片边界</li>
+                    <li>确保汉字清晰可辨</li>
+                </ol>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <a href="index.html" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    返回游戏页面
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
